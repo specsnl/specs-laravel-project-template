@@ -19,7 +19,6 @@ updates:
     cooldown:
       default-days: 3
     labels:
-      - dependencies
       - php
     commit-message:
       prefix: build
@@ -36,7 +35,6 @@ updates:
     cooldown:
       default-days: 3
     labels:
-      - dependencies
       - npm
     commit-message:
       prefix: build
@@ -66,7 +64,6 @@ updates:
       exclude:
         - "specsnl/github-actions*"
     labels:
-      - dependencies
       - github-actions
     commit-message:
       prefix: build
@@ -91,7 +88,6 @@ updates:
       - dependency-name: alpine
         update-types: [version-update:semver-major, version-update:semver-minor]
     labels:
-      - dependencies
       - docker
     multi-ecosystem-group: specsnl-php-images
     patterns:
@@ -116,7 +112,6 @@ updates:
       - dependency-name: mcr.microsoft.com/playwright
 [[- end ]]
     labels:
-      - dependencies
       - docker
     multi-ecosystem-group: specsnl-php-images
     patterns:
