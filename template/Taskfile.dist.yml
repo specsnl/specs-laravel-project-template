@@ -36,11 +36,6 @@ tasks:
       FIXGID:
         sh: echo ${FIXGID:-$(id -g)}
     cmds:
-      - defer: >-
-          docker compose
-          --file compose.yml
-          --file compose.mounts.yml
-          rm --stop --force volume-init
       - >-
         FIXUID={{ .FIXUID }} FIXGID={{ .FIXGID }}
         docker compose
@@ -51,6 +46,21 @@ tasks:
         {{ end }}
         {{ .SUB_CMD }} {{ .CLI_ARGS }}
 
+  dc:volume:init:
+    desc: Create the cache directories in the shared volumes, owned by the host user
+    summary: |
+      `run --rm` leaves no stopped container behind, and `run: once` keeps it to
+      one run per task invocation, however many services that invocation starts.
+    internal: true
+    run: once
+    cmds:
+      - task: dc
+        vars:
+          # Without --interactive=false, it would read the stdin meant for the task that follows.
+          SUB_CMD: run --rm --interactive=false volume-init
+          # Without this, `task composer:cmd:outdated -- --direct` would hand --direct to busybox too.
+          CLI_ARGS: ""
+
   dc:run:*:
     interactive: true
     vars:
@@ -60,6 +70,7 @@ tasks:
       COMPOSE_SERVICES:
         sh: COMPOSE_PROFILES="*" docker compose config --services
     cmds:
+      - task: dc:volume:init
       - task: dc
         vars:
           SUB_CMD: 'run --rm {{ .RUN_FLAGS }} {{ .USER_FLAG }} {{ .SERVICE }} {{ .SUB_CMD }}'
@@ -87,12 +98,10 @@ tasks:
       - task: setup:env-file:local
       - task: setup:env-file:testing
       - task: setup:if-not-exist
+      - task: dc:volume:init
       - task: dc
         vars:
           SUB_CMD: 'up --detach --remove-orphans'
-      - task: dc
-        vars:
-          SUB_CMD: 'rm volume-init --force'
 
 [[- if .AddE2E ]]
 

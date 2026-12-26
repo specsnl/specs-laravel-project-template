@@ -14,6 +14,8 @@ services:
 
   volume-init:
     image: busybox:1.38.0-musl
+    # Behind a profile so `up` leaves it alone: `task dc:volume:init` runs it
+    profiles: [init]
     user: root
     command:
       - sh

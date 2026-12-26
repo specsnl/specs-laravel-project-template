@@ -10,9 +10,6 @@ services:
       - pnpm_store:/data/pnpm/store
 
   php-exec:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
@@ -20,9 +17,6 @@ services:
       - ./auth.json:/config/composer/auth.json:ro
 
   php:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
@@ -33,9 +27,6 @@ services:
 [[- end ]]
 
   worker:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
