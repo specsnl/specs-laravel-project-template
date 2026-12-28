@@ -14,6 +14,7 @@ vars:
 silent: true
 
 includes:
+  actions: .taskfiles/Taskfile.actions.yml
   composer: .taskfiles/Taskfile.composer.yml
   artisan: .taskfiles/Taskfile.artisan.yml
   pnpm: .taskfiles/Taskfile.pnpm.yml
