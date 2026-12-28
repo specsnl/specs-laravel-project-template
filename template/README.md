@@ -71,6 +71,18 @@ project or other worktrees.
 - `task worktrees:delete NAME=my-feature` — tear down the worktree's containers/volumes and remove
   its directory (the git branch is kept; delete it with `git branch -d my-feature`).
 
+#### Locking the GitHub Actions
+
+The workflows name full versions of actions, and `.github/workflows/actions.lock` holds their commits, which are what
+GitHub runs. After changing a `uses:` in a workflow or in `.github/actions/`, run `task actions:lock` and commit the
+lockfile with it: a workflow that doesn't match the lockfile doesn't start, and the `Actions lockfile` job fails.
+Dependabot updates both, in one pull request for all actions.
+
+- The task runs on your host, not in Docker, and needs [gh](https://cli.github.com), logged in, with the
+  [actions-lock](https://github.com/github/gh-actions-lock) extension: `gh extension install github/gh-actions-lock`.
+- Call the actions in `.github/actions/` as `$/.github/actions/…`: a lockfile can't cover `./.github/actions/…`.
+- The task doesn't edit the files in `.github/actions/`, so write full versions there yourself.
+
 #### Using Clockwork to debug the application
 
 Checkout <https://[[ .ProjectShortName | toKebabCase ]].local/clockwork> to see the [clockwork](https://underground.works/clockwork/) dashboard.
