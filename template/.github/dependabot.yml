@@ -69,9 +69,9 @@ updates:
       prefix: build
       include: scope
     groups:
-      specsnl-actions:
+      github-actions:
         patterns:
-          - "specsnl/github-actions*"
+          - "*"
   - package-ecosystem: docker
     directories:
       - /php
