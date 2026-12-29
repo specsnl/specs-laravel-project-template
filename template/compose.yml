@@ -12,18 +12,6 @@ services:
       COREPACK_DEFAULT_TO_LATEST: 0
       COREPACK_ENABLE_DOWNLOAD_PROMPT: 0
 
-  volume-init:
-    image: busybox:1.38.0-musl
-    user: root
-    command:
-      - sh
-      - -c
-      - |
-        # Docker copies the image's directory, including its owner, into a volume that is still empty
-        mkdir -p /cache/node
-        touch /data/pnpm/store/.keep
-        chown -R ${FIXUID:-1000}:${FIXGID:-1000} /cache /data/pnpm/store
-
   php:
     user: ${FIXUID:-1000}:${FIXGID:-1000}
     build:

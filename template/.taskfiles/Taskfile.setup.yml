@@ -58,7 +58,11 @@ tasks:
     desc: Template .env
     run: once
     cmds:
-      - cp .env.example .env
+      - >-
+        sed
+        -e "s#^FIXUID=.*#FIXUID=${FIXUID:-$(id -u)}#"
+        -e "s#^FIXGID=.*#FIXGID=${FIXGID:-$(id -g)}#"
+        .env.example > .env
       - cmd: |
           if [ "{{ .ORBSTACK_ENABLED }}" = "1" ]; then
             sed -i '' 's#^\(APP_URL=\).*#\1{{ .ORB_APP_HOST }}#' .env

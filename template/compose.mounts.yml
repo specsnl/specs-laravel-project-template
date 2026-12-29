@@ -1,45 +1,27 @@
 volumes:
   cache:
-  pnpm_store:
   db_data:
 
 services:
-  volume-init:
-    volumes:
-      - cache:/cache
-      - pnpm_store:/data/pnpm/store
-
   php-exec:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
-      - pnpm_store:/data/pnpm/store
       - ./auth.json:/config/composer/auth.json:ro
 
   php:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
-      - pnpm_store:/data/pnpm/store
       - ./auth.json:/config/composer/auth.json:ro
 [[- if .UseFrankenphp ]]
       - ./php/files/etc/frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro
 [[- end ]]
 
   worker:
-    depends_on:
-      volume-init:
-        condition: service_completed_successfully
     volumes:
       - ./:/var/www/
       - cache:/cache
-      - pnpm_store:/data/pnpm/store
       - ./auth.json:/config/composer/auth.json:ro
 
 [[- if .UseNginx ]]

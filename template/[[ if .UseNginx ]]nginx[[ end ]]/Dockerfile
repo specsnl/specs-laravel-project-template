@@ -13,7 +13,6 @@ COPY --link resources /var/www/resources/
 COPY --link public /var/www/public/
 
 RUN --mount=type=cache,target=/cache \
-    --mount=type=cache,target=/data/pnpm/store \
     pnpm install --frozen-lockfile
 
 COPY --link ./ /var/www/
