@@ -8,7 +8,37 @@ multi-ecosystem-groups:
     commit-message:
       prefix: build
       include: scope
+[[- if .AddE2E ]]
+  # One pull request for @playwright/test and its image: their versions must match, and CI fails when they differ.
+  playwright:
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: build
+      include: scope
+[[- end ]]
 updates:
+[[- if .AddE2E ]]
+  - package-ecosystem: npm
+    directory: /
+    patterns:
+      - "@playwright/test"
+    multi-ecosystem-group: playwright
+    cooldown:
+      default-days: 3
+    labels:
+      - node
+  - package-ecosystem: docker-compose
+    directory: /
+    patterns:
+      # Dependabot matches the image name without its registry, mcr.microsoft.com.
+      - playwright
+    multi-ecosystem-group: playwright
+    cooldown:
+      default-days: 3
+    labels:
+      - docker
+[[- end ]]
   - package-ecosystem: composer
     directory: /
     schedule:
@@ -44,11 +74,6 @@ updates:
         patterns:
           - vite
           - laravel-vite-plugin
-[[- if .AddE2E ]]
-      playwright:
-        patterns:
-          - "@playwright/test"
-[[- end ]]
       npm-minor-patch:
         update-types:
           - minor
@@ -106,10 +131,6 @@ updates:
         update-types: [version-update:semver-major]
 [[- else ]]
         update-types: [version-update:semver-major, version-update:semver-minor]
-[[- end ]]
-[[- if .AddE2E ]]
-      # Bumped by hand together with @playwright/test in package.json (versions must match)
-      - dependency-name: playwright
 [[- end ]]
     labels:
       - docker

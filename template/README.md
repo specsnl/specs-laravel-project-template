@@ -101,6 +101,9 @@ To run them on your host, first install the browsers once with `task e2e:setup`,
 
 To run the suite in Docker against the running stack (as CI does), use `task e2e:docker:test`.
 
+Raise Playwright in two places at once: `@playwright/test` in `package.json` (an exact version, without `^`) and the
+`playwright` image in `compose.yml`. Dependabot raises both in one pull request, and CI fails when they differ.
+
 A deterministic fixture user is available via `Database\Seeders\E2ETestSeeder`; seed it
 with `task artisan:run:db:seed -- --class='Database\Seeders\E2ETestSeeder'`.
 [[- end ]]
