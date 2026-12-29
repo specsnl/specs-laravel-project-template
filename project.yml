@@ -86,6 +86,10 @@ computed:
       "mariadb" "mariadb:11.8.9-noble"
     ) ]]
 
+  # Playwright, the Docker image and @playwright/test must have the same version, latest version:
+  # https://github.com/microsoft/playwright/releases/latest
+  PlaywrightVersion: "1.66.1"
+
 hooks:
   post-use:
     - git init
