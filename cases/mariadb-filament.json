@@ -1,0 +1,5 @@
+{
+    "PhpVersion": "8.4",
+    "Database": "mariadb",
+    "AddFilament": true
+}

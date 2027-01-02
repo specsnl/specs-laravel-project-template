@@ -1,0 +1,11 @@
+{
+    "PhpVersion": "8.3",
+    "ComposerLicense": "proprietary",
+    "IssueTracker": "linear",
+    "RepoVisibility": "private",
+    "Database": "mysql",
+    "WebServer": "frankenphp",
+    "AddBugSnag": true,
+    "AddFilament": true,
+    "AddE2E": true
+}
