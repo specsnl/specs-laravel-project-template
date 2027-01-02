@@ -17,6 +17,17 @@ permissions:
   contents: read
 
 jobs:
+  actions-lockfile:
+    name: Actions lockfile
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify actions.lock
+        uses: github/gh-actions-lock@verify/v0.5.1
+
   files:
     name: Rendered files
     runs-on: ubuntu-26.04
@@ -74,7 +85,7 @@ jobs:
   # The one check to require: the names of the black box jobs change with the cases.
   gate:
     name: CI gate
-    needs: [files, black-box]
+    needs: [actions-lockfile, files, black-box]
     if: always()
     runs-on: ubuntu-26.04
     steps:

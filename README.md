@@ -61,6 +61,7 @@ task: Available tasks for this project:
 * test:                   Test the specs template
 * update:                 Update the specs template
 * validate:               Validate the specs template
+* actions:lock:           Write .github/workflows/actions.lock, the commit of every action the workflows use
 * check:case:*:           Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
 * check:files:            Render every case without hooks, and check its JSON, YAML, TOML, GitHub workflows and links
 * check:own:              Check the workflow and the README of the template itself
@@ -93,6 +94,10 @@ OrbStack the ports of the project (8080, 8025 and the one of the database) have 
 
 The images of the tools for `task check:own` and `task check:files` are in `compose.yml`, where Dependabot keeps them up
 to date.
+
+The workflow of this repository has a lockfile of its own, `.github/workflows/actions.lock`, apart from the one the
+post-use hook writes in a new project. After changing a `uses:` in `.github/workflows/`, run `task actions:lock` and
+commit the lockfile with it: the `Actions lockfile` job fails when they don't match. Dependabot updates both.
 
 ## License
 
