@@ -42,8 +42,7 @@
     - Move to your "home" directory: `cd ~`
     - Move to a specific path: `cd /tmp`
 9. So the nice thing about using "Windows Terminal" app instead of the default "Command Prompt" app is that you now
-   have the option to open a new tab that looks more like an actual Linux "terminal":
-   ![Windows Terminal Tabs](assets/windows-setup/windows-terminal-tabs.png)
+   have the option to open a new tab that looks more like an actual Linux "terminal".
    You can safely close the first tab after adding the new "Ubuntu 24.04" tab. The "Ubuntu" tab can be
    referenced by the names "Linux", "Ubuntu", "WSL" or even "subsystem" tab and/or shell from now on.
 10. Lets first update the subsystems OS: Ubuntu. Run the below command inside a "Ubuntu" tab. When it prompts you for
