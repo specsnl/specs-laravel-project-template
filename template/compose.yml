@@ -99,7 +99,7 @@ services:
       - dev.orbstack.http-port=8025
 
   markdown-linter:
-    image: davidanson/markdownlint-cli2:v0.24.1
+    image: davidanson/markdownlint-cli2:v0.24.2
     profiles: [markdown-lint]
 
 [[- if .AddE2E ]]
