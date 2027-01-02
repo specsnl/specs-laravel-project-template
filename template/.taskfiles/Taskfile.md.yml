@@ -20,8 +20,11 @@ tasks:
 
   fix-tables:
     desc: Fix table spacing in markdown files
+    vars:
+      MD_FILES:
+        sh: git ls-files --cached --others --exclude-standard '*.md' | tr '\n' ' '
     cmds:
       - task: :setup:auth
       - task: :dc:run:php-exec
         vars:
-          SUB_CMD: bash -c "shopt -s globstar && pnpm dlx markdown-table-formatter **/*.md"
+          SUB_CMD: 'pnpm dlx markdown-table-formatter@[[ .MarkdownTableFormatterVersion ]] {{ .MD_FILES }}'
