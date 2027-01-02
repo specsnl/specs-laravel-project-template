@@ -6,6 +6,14 @@ silent: true
 vars:
   SPECS_TEMPLATE_NAME: specs-laravel-project-template
   SPECS_TEMPLATE_TEST_NAME: '{{ .SPECS_TEMPLATE_NAME }}-test'
+  # Where the checks render the cases; each render is removed and made again.
+  RENDER_DIR: '{{ .RENDER_DIR | default "/tmp/specs-laravel-project-template-check" }}'
+  CASES:
+    sh: for file in cases/*.json; do basename "$file" .json; done
+
+includes:
+  # The same task as in the generated project, here for the workflows of the template itself.
+  actions: ./template/.taskfiles/Taskfile.actions.yml
 
 tasks:
 
@@ -14,6 +22,93 @@ tasks:
     deps: [ cleanup:ignored ]
     cmds:
       - specs template save . "{{ .SPECS_TEMPLATE_NAME }}" --force
+
+  validate:
+    desc: Validate the specs template
+    cmds:
+      - specs template validate . --strict
+
+  check:
+    desc: Run every check of the template, and those of the project rendered for every case in cases/
+    cmds:
+      - task: validate
+      - task: check:own
+      - task: check:files
+      - for: { var: CASES }
+        task: check:case:{{ .ITEM }}
+
+  check:own:
+    desc: Check the workflow and the README of the template itself
+    cmds:
+      - docker compose run --rm --no-TTY --volume "{{ .ROOT_DIR }}:/work:ro" actionlint
+      - docker compose run --rm --no-TTY --volume "{{ .ROOT_DIR }}:/work:ro" lychee README.md
+
+  check:files:
+    desc: Render every case without hooks, and check its JSON, YAML, TOML, GitHub workflows and links
+    cmds:
+      - for: { var: CASES }
+        task: check:files:one
+        vars:
+          CASE: '{{ .ITEM }}'
+
+  check:files:one:
+    internal: true
+    vars:
+      DIR: '{{ .RENDER_DIR }}/files/{{ .CASE }}'
+    cmds:
+      - echo "── files of {{ .CASE }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}/files"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --no-hooks --values "cases/{{ .CASE }}.json"
+      # .vscode holds JSON with comments.
+      - |
+        docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" --entrypoint sh yq -c '
+          find . -path ./.vscode -prune -o -type f \( -name "*.json" -o -name "*.yml" -o -name "*.yaml" -o -name "*.toml" \) -print > /tmp/files
+          status=0
+          while read -r file; do
+            case "$file" in *.json) format=json ;; *.toml) format=toml ;; *) format=yaml ;; esac
+            yq --input-format "$format" --output-format json . "$file" > /dev/null || { echo "Invalid $format: $file" >&2; status=1; }
+          done < /tmp/files
+          exit $status
+        '
+      # actionlint only finds the workflows and local actions of a git repository.
+      - git init --quiet "{{ .DIR }}"
+      - docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" actionlint
+      - docker compose run --rm --no-TTY --volume "{{ .DIR }}:/work:ro" lychee "./**/*.md"
+    requires:
+      vars: [CASE]
+
+  check:case:*:
+    desc: Render one case with its hooks and run the checks of the project, e.g. "task check:case:default"
+    summary: |
+      Renders the case into {{ .RENDER_DIR }}, from this checkout. In the render it runs
+      `task up` and `task checkall`, builds the production PHP image and verifies actions.lock;
+      with Playwright also the E2E tests.
+
+      The render runs its own post-use hooks, so this needs Docker, the specs CLI, and a
+      logged-in gh with the actions-lock extension. Without OrbStack the project also needs
+      its ports: 8080, 8025 and the one of the database.
+    vars:
+      CASE: '{{ index .MATCH 0 }}'
+      DIR: '{{ .RENDER_DIR }}/{{ .SPECS_TEMPLATE_NAME }}-{{ .CASE }}'
+    env:
+      # Goes before the name in .env, which every case shares with a project rendered from the defaults:
+      # `task down` would remove the database of that project.
+      COMPOSE_PROJECT_NAME: '{{ .SPECS_TEMPLATE_NAME }}-check-{{ .CASE }}'
+    cmds:
+      - echo "── {{ .CASE }}"
+      - rm -rf "{{ .DIR }}"
+      - mkdir -p "{{ .RENDER_DIR }}"
+      - specs use ./ "{{ .DIR }}" --use-defaults --yes --values "cases/{{ .CASE }}.json"
+      - defer: task --dir "{{ .DIR }}" down -- --rmi local
+      - task --dir "{{ .DIR }}" up
+      - task --dir "{{ .DIR }}" checkall
+      - docker build --output type=cacheonly --file "{{ .DIR }}/php/Dockerfile" --target runtime "{{ .DIR }}"
+      - task --dir "{{ .DIR }}" actions:lock -- --verify
+      - cmd: >-
+          task --dir "{{ .DIR }}" artisan:run:db:seed -- --class='Database\Seeders\E2ETestSeeder'
+          && task --dir "{{ .DIR }}" e2e:docker:test
+        if: test -f "{{ .DIR }}/.taskfiles/Taskfile.e2e.yml"
 
   cleanup:ignored:
     desc: Remove all git ignored files
@@ -48,7 +143,7 @@ tasks:
         if: '! command -v zed && command -v code'
 
   test:interactive:
-    desc: Test the specs template interactivly
+    desc: Test the specs template interactively
     deps: [ cleanup:ignored, test:cleanup ]
     interactive: true
     cmds:
@@ -67,8 +162,8 @@ tasks:
     desc: Cleanup specs template test files
     dir: ..
     status:
-       - test ! -d "{{ .SPECS_TEMPLATE_TEST_NAME }}"
+      - test ! -d "{{ .SPECS_TEMPLATE_TEST_NAME }}"
     cmds:
-      - cd "{{ .SPECS_TEMPLATE_TEST_NAME }}" && task down && task down
+      - task --dir "{{ .SPECS_TEMPLATE_TEST_NAME }}" down
       - rm -rf "{{ .SPECS_TEMPLATE_TEST_NAME }}"
       - specs template delete "{{ .SPECS_TEMPLATE_TEST_NAME }}"

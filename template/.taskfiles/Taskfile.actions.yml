@@ -6,7 +6,7 @@ tasks:
   lock:
     desc: Write .github/workflows/actions.lock, the commit of every action the workflows use
     summary: |
-      Run this after changing a `uses:` in a workflow, and commit the lockfile with it.
+      Run this after changing a `uses:` in a workflow or in .github/actions, and commit the lockfile with it.
 
       It runs on the host, not in Docker, because it needs your GitHub login. Pass
       flags of `gh actions-lock` after --, e.g. `task actions:lock -- --verify`.

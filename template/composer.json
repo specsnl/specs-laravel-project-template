@@ -2,11 +2,11 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "[[ .RepoName ]]",
     "type": "project",
-    "description": "[[ .ProjectDescription ]]",
+    "description": [[ .ProjectDescription | toRawJson ]],
     "keywords": [
         "laravel",
         "framework",
-        "[[ .ProjectName | toKebabCase ]]"
+        "[[ .ProjectShortName | toKebabCase ]]"
     ],
     "license": "[[ .ComposerLicense ]]",
     "require": {

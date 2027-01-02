@@ -1,6 +1,6 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
-    "name": "[[ .ProjectName | toKebabCase ]]",
+    "name": "[[ .ProjectShortName | toKebabCase ]]",
     "private": true,
     "type": "module",
     "scripts": {

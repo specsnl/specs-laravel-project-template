@@ -90,6 +90,9 @@ computed:
   # https://github.com/microsoft/playwright/releases/latest
   PlaywrightVersion: "1.66.1"
 
+  # Latest version: https://www.npmjs.com/package/markdown-table-formatter
+  MarkdownTableFormatterVersion: "2.1.0"
+
 hooks:
   post-use:
     - git init
