@@ -68,25 +68,19 @@ jobs:
       - name: Audit check for pnpm
         run: pnpm audit
 
-  check-db-image:
-    name: Check DB image matches compose.yml
+  db-image:
+    name: Read DB image from compose.yml
     runs-on: ubuntu-26.04
+    outputs:
+      image: ${{ steps.image.outputs.image }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7.0.1
-      # Dependabot updates the DB image in compose.yml, but not the service containers in this workflow
-      - name: Compare the db_app images
+      - name: Read the db_app image
+        id: image
         run: |
-          expected=$(yq '.services.db_app.image' compose.yml)
-          status=0
-          for job in $(yq '.jobs | to_entries | .[] | select(.value.services.db_app) | .key' .github/workflows/ci.yml); do
-            actual=$(yq ".jobs.\"$job\".services.db_app.image" .github/workflows/ci.yml)
-            if [ "$actual" != "$expected" ]; then
-              echo "::error file=.github/workflows/ci.yml::Job $job uses db_app image $actual, but compose.yml uses $expected"
-              status=1
-            fi
-          done
-          exit $status
+          image=$(yq --exit-status '.services.db_app.image' compose.yml)
+          echo "image=$image" >> "$GITHUB_OUTPUT"
 
   actions-lockfile:
     name: Actions lockfile
@@ -200,11 +194,11 @@ jobs:
   be-unit-tests:
     name: Check back-end unit tests
     runs-on: ubuntu-26.04
-    needs: [setup-pnpm-cache, setup-composer-cache]
+    needs: [setup-pnpm-cache, setup-composer-cache, db-image]
     services:
       [[- if eq .Database "postgres" ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           POSTGRES_DB: "[[ .DbDatabase ]]_test"
           POSTGRES_USER: "[[ .DbUsername ]]_test"
@@ -214,7 +208,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 3
       [[- else if eq .Database "mysql" ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           MYSQL_DATABASE: "[[ .DbDatabase ]]_test"
           MYSQL_USER: "[[ .DbUsername ]]_test"
@@ -225,7 +219,7 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval 5s --health-timeout 5s --health-retries 3
       [[- else ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           MARIADB_DATABASE: "[[ .DbDatabase ]]_test"
           MARIADB_USER: "[[ .DbUsername ]]_test"
@@ -322,11 +316,11 @@ jobs:
   be-check-docblocks:
     name: Check back-end Model DocBlocks
     runs-on: ubuntu-26.04
-    needs: [setup-composer-cache]
+    needs: [setup-composer-cache, db-image]
     services:
       [[- if eq .Database "postgres" ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           POSTGRES_DB: "[[ .DbDatabase ]]_test"
           POSTGRES_USER: "[[ .DbUsername ]]_test"
@@ -336,7 +330,7 @@ jobs:
         options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 3
       [[- else if eq .Database "mysql" ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           MYSQL_DATABASE: "[[ .DbDatabase ]]_test"
           MYSQL_USER: "[[ .DbUsername ]]_test"
@@ -347,7 +341,7 @@ jobs:
         options: --health-cmd="mysqladmin ping" --health-interval 5s --health-timeout 5s --health-retries 3
       [[- else ]]
       db_app:
-        image: [[ .DbImageTag ]]
+        image: ${{ needs.db-image.outputs.image }}
         env:
           MARIADB_DATABASE: "[[ .DbDatabase ]]_test"
           MARIADB_USER: "[[ .DbUsername ]]_test"
