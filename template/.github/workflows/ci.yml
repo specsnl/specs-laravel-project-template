@@ -280,7 +280,7 @@ jobs:
       - name: CodeSniffer cache
         uses: actions/cache@v6.1.0
         with:
-          path: .phpcs-cache
+          path: .phpcs.cache
           key: codesniffer-${{ hashFiles('phpcs.xml', 'composer.lock') }}
           restore-keys: codesniffer-
       - name: Linting back-end Code Style using PHP CodeSniffer
