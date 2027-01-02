@@ -95,7 +95,7 @@ computed:
 
 hooks:
   post-use:
-    - git init
+    - git init --initial-branch=main
     - task setup:env-file:local
     - task md:fixstyle
     # A failing hook skips the ones after it, so a missing gh, login or network only warns.
