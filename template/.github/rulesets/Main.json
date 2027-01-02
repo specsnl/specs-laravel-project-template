@@ -34,7 +34,7 @@
                         "integration_id": 15368
                     },
                     {
-                        "context": "Check DB image matches compose.yml",
+                        "context": "Read DB image from compose.yml",
                         "integration_id": 15368
                     },
                     [[- if .AddE2E ]]
